@@ -266,163 +266,44 @@ button {
   color: #90c861;
 }
 
-.calendar_title {
-  margin: 20px 20px 0px 20px;
-  font-size: 16px;
+// The backdrop has its own alpha. Card edges stay visible without a compositor.
+window.dashboard {
+  background-color: rgba(31, 32, 43, 0.59);
+  font-family: "SF Pro Display", "Cantarell", sans-serif;
+  font-weight: normal;
 }
-
-.search-full {
-  font-size: 50px;
-  margin-right: 5px;
-}
-.search-full:hover {
-  color: #D35D6E;
-}
-.power-full {
-  font-size: 60px;
-  color: #D35D6E;
-}
-.power-full:hover {
-  color: #ffd5cd;
-}
-.reboot-full {
-  font-size: 60px;
-  color: #84afdb
-}
-.reboot-full:hover {
-  color: #D35D6E
-}
-.lock-full {
-  font-size: 60px;
-  color: #ffd5cd
-}
-.lock-full:hover {
-  color: #D35D6E
-}
-.suspend-full {
-  font-size: 60px;
-  color: #c47eb7
-}
-.suspend-full:hover {
-  color: #D35D6E
-}
-.logout-full {
-  font-size: 60px;
-  color: #90c861
-}
-.logout-full:hover {
-  color: #D35D6E
-}
-
-.pfp {
-  background-image: url("$HOME/.config/eww/images/image.png");
-  background-repeat: no-repeat;
-  background-size: 200px;
-  background-position: center;
-  min-height: 200px;
-  min-width: 200px;
-  margin: 80px 20px 0px 65px;
-  border-radius: 500px;
-}
-.pfptxt {
-  margin-top: 100px;
-  color: #D35D6E;
-  font-size: 36px;
-}
-.subpfptxt {
-  margin-top: 10px;
-  font-size: 24px;
-}
-
-.weather-icon {
-  font-size: 120px;
-  margin: 0px 0px 0px 40px;
-  font-family: Iosevka;
-}
-.weather-stat {
-  font-size: 30px;
-  padding-top: 50px;
-  padding-bottom: 25px;
-  font-weight: bold;
-  color: #D35D6E;
-}
-
-.temperature {
-  font-size: 48px;
-  font-weight: 900;
-}
-.weather-quote {
-  margin: 25px 10px 40px 10px;
-  font-size: 20px;
-}
-.weather-quote-head, .weather-quote-tail {
-  font-size: 18px;
-  // font-weight: bold;
-  // color: #90c861
-}
-
-.l1, .l2, .l3, .l4, .l5, .l6 {
-  font-size: 25px;
-  font-weight: 600;
-}
-.home-dir {
-  margin: 10px;
-}
-.l1:hover, .l3:hover, .l4:hover, .l6:hover {
-  color: #D35D6E;
-}
-.l1, .l6 {
- color: #84afdb;
-}
-.l2, .l5 {
- color: #ffd5cd;
-}
-.l3, .l4 {
- color: #c47eb7;
-}
-.l5:hover, .l2:hover {
-  color: #D35D6E;
-}
-
-.quote-main {
-  font-size: 18px;
-  font-weight: bold;
-  margin-top: 20px;
-  // margin-bottom: 20px;
-  margin-left: 20px;
-  color: #A5b3c0;
-}
-.quote-author {
-  font-size: 18px;
-  margin-right: 30px;
-  margin-bottom: 10px;
-  color: #84afdb;
-}
-.quote-tail {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 10px;
-  margin-left: 20px;
-  color: #A5b3c0;
-}
-
-.screenshot-icon {
-  color: #ffd5cd;
-  font-size: 60px;
-  margin-right: 5px;
-  font-family: Iosevka;
-}
-
-.vpn-icon {
-  font-size: 60px;
-  margin-right: 5px;
-}
-.vpn-icon:hover {
-  color: #ffd5cd;
-}
-.disturb-icon {
-   font-size: 60px;
-}
-.disturb-icon:hover {
-  color: #ffd5cd;
+.dashboard {
+  button { background-color: transparent; padding: 0; }
+  .card {
+    background-color: #121212;
+    border-radius: 0.8em;
+    box-shadow: inset 0 0 0 1px rgba(255, 222, 215, 0.15);
+  }
+  button:hover { background-color: #30282f; }
+  .portrait {
+    background-image: url("${HOME}/.config/eww/profile.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    border-radius: 50%;
+  }
+  .username, .forecast, .outlook { margin: 0 0.5em; }
+  .username { margin-top: 1.35em; font-size: 2.15em; color: #d35d6e; }
+  .caption { margin-top: 0.46em; font-size: 1.4em; }
+  .reading { margin-bottom: 2.4em; }
+  .cloud { font-family: Iosevka; font-size: 6em; }
+  .degrees { font-size: 2.7em; }
+  .forecast { font-size: 1.7em; color: #d35d6e; margin-bottom: 0.38em; }
+  .outlook { font-size: 1.06em; }
+  .symbol { font-size: 3.2em; border-radius: 0.25em; }
+  .shutdown { color: #d35d6e; }
+  .reboot, .l1, .l6, .author { color: #84afdb; }
+  .lockscreen, .l2, .l5 { color: #ffd5cd; }
+  .suspend, .l3 { color: #c47eb7; }
+  .l4 { color: #d35d6e; }
+  .logout { color: #90c861; }
+  .folders { padding: 0.65em; }
+  .folders button { font-size: 1.5em; border-radius: 0.35em; }
+  .quotation { padding: 0 1.45em; color: #a5b3c0; font-size: 1.1em; }
+  .author { margin-top: 0.3em; }
 }

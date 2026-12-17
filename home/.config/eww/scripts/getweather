@@ -112,10 +112,10 @@ if [ ! -z "$weather" ]; then
         echo "$weather_quote" > $tmp_weather_quote
         echo "$weather_hex" > $tmp_weather_hex
     else
-        echo "Weather Unavailable" > $tmp_weather_stat
+        echo "Weather offline" > $tmp_weather_stat
         echo " " > $tmp_weather_icon
-        echo "Ah well, no weather huh? \nEven if there's no weather, it's gonna be a great day!" > $tmp_weather_quote
-        echo "-" > $tmp_weather_degree
+        echo "No forecast available\nCheck your OpenWeather settings" > $tmp_weather_quote
+        echo "—" > $tmp_weather_degree
         echo "#adadff" > $tmp_weather_hex
 fi
 

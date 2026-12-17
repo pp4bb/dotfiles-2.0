@@ -72,9 +72,13 @@ myFocusedBorderColor = "#bc96da"
 clipboardy :: MonadIO m => m () -- Don't question it 
 clipboardy = spawn "rofi -modi \"\63053 :greenclip print\" -show \"\63053 \" -run-command '{cmd}' -theme ~/.config/rofi/launcher/style.rasi"
 
-centerlaunch = spawn "exec eww open-many blur_full weather profile quote search_full disturb-icon vpn-icon home_dir screenshot power_full reboot_full lock_full logout_full suspend_full"
-sidebarlaunch = spawn "exec eww open-many weather_side time_side smol_calendar player_side sys_side sliders_side"
-ewwclose = spawn "exec eww close-all"
+centerlaunch :: X ()
+centerlaunch = withWindowSet $ \ws -> do
+    let Rectangle x y w h = screenRect . W.screenDetail . W.current $ ws
+    spawn $ unwords ["exec ~/bin/dashboard open", show x, show y, show w, show h]
+sidebarlaunch = spawn "exec ~/bin/dashboard sidebar"
+dashboardClose = spawn "exec ~/bin/dashboard close"
+sidebarClose = spawn "exec ~/bin/dashboard hide-sidebar"
 maimcopy = spawn "maim -s | xclip -selection clipboard -t image/png && notify-send \"Screenshot\" \"Copied to Clipboard\" -i flameshot"
 maimsave = spawn "maim -s ~/Desktop/$(date +%Y-%m-%d_%H-%M-%S).png && notify-send \"Screenshot\" \"Saved to Desktop\" -i flameshot"
 rofi_launcher = spawn "rofi -no-lazy-grab -show drun -modi run,drun,window -theme $HOME/.config/rofi/launcher/style -drun-icon-theme \"candy-icons\" "
@@ -91,11 +95,11 @@ myKeys conf@(XConfig {XMonad.modMask = modm}) = M.fromList $
     -- launch rofi and dashboard
     , ((modm,               xK_o     ), rofi_launcher)
     , ((modm,               xK_p     ), centerlaunch)
-    , ((modm .|. shiftMask, xK_p     ), ewwclose)
+    , ((modm .|. shiftMask, xK_p     ), dashboardClose)
 
     -- launch eww sidebar
     , ((modm,               xK_s     ), sidebarlaunch)
-    , ((modm .|. shiftMask, xK_s     ), ewwclose)
+    , ((modm .|. shiftMask, xK_s     ), sidebarClose)
 
     -- Audio keys
     , ((0,                    xF86XK_AudioPlay), spawn "playerctl play-pause")

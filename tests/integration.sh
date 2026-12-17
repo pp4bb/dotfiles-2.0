@@ -94,3 +94,66 @@ apply_files > "$report"
 [[ $(cat "$profile") == 'display 3 11' && $(cat "$HOME/.zprofile") == 'export EXISTING=1' ]]
 [[ $(git config --global --get-all include.path | wc -l) == 1 ]]
 echo "PASS  local preferences, input bounds, login switch, Git identity"
+
+
+# Only the install path can offer a migration, and neither prompt alone authorizes it.
+(
+    export HOME="$tmp/legacy" XDG_STATE_HOME="$tmp/legacy-state"
+    rel=.config/eww/scripts
+    target=../eww-1920/scripts
+    mkdir -p "$HOME/.config/eww" "home/$rel"
+    cp "$root/home/$rel/quotes" "home/$rel/"
+    git add "home/$rel/quotes"
+    ln -s "$target" "$HOME/$rel"
+    ./install.sh --preview </dev/null > "$report"
+    grep -Fq "$target" "$report"
+    [[ -L $HOME/$rel && ! -e $XDG_STATE_HOME ]]
+    ./install.sh --files-only <<< $'y\nn' > "$report"
+    [[ -L $HOME/$rel && ! -e $XDG_STATE_HOME ]]
+    ./install.sh --files-only <<< $'n\ny' > "$report"
+    [[ -L $HOME/$rel ]]
+    ./update.sh --local <<< y > "$report"
+    [[ -L $HOME/$rel ]]
+    ./install.sh --files-only <<< $'y\ny' > "$report"
+    [[ ! -L $HOME/$rel && -x $HOME/$rel/quotes ]]
+    saved=$(find "$XDG_STATE_HOME" -type l -path "*/backups/*/$rel" -print -quit)
+    [[ $(readlink "$saved") == "$target" ]]
+    ./update.sh --local </dev/null > "$report"
+    grep -q '0 pending' "$report"
+    mv "$HOME/$rel" "$HOME/custom"
+    cp -P "$saved" "$HOME/$rel"
+    mkdir -p "$HOME/.config/eww-1920/scripts"
+    ./install.sh --files-only <<< y > "$report"
+    [[ -L $HOME/$rel && ! -e $HOME/$rel/quotes ]]
+    ! grep -q 'Broken link:' "$report"
+    unlink "$HOME/$rel"
+    ln -s ../unrelated "$HOME/$rel"
+    ./install.sh --files-only <<< y > "$report"
+    [[ $(readlink "$HOME/$rel") == ../unrelated ]]
+    ! grep -q 'Broken link:' "$report"
+)
+echo "PASS  Eww migration, decline, backup, restore, update and unrelated links"
+
+
+# Exercise the actual launcher while keeping Eww and X11 inside the fixture.
+(
+    export HOME="$tmp/display" PATH="$tmp/display/bin:$PATH" GDK_SCALE=1
+    mkdir -p "$HOME/bin" "$HOME/.config/eww/scripts" "$HOME/.cache/portable-desktop/weather"
+    sed 's|^eww=/usr/bin/eww$|eww="$HOME/bin/mock-eww"|' "$root/home/bin/dashboard" > "$HOME/bin/dashboard"
+    grep -qxF 'eww="$HOME/bin/mock-eww"' "$HOME/bin/dashboard"
+    printf '#!/bin/sh\ncat "$HOME/layout"\n' > "$HOME/bin/xrandr"
+    printf '#!/bin/sh\necho "$*" >> "$HOME/commands"\n' > "$HOME/bin/mock-eww"
+    printf '#!/bin/sh\nexit 0\n' > "$HOME/.config/eww/scripts/getvpnstat"
+    echo offline > "$HOME/.cache/portable-desktop/weather/weather-stat"
+    chmod +x "$HOME"/bin/* "$HOME/.config/eww/scripts/getvpnstat"
+    printf '%s\n' 'HDMI-0 connected 1920x1080+0+360' 'DP-0 connected primary 2560x1440+1920+0' > "$HOME/layout"
+    dashboard open 1920 0 2560 1440
+    dashboard open 0 360 1920 1080
+    grep -qxF 'open dashboard --screen DP-0 --arg s=1.33333' "$HOME/commands"
+    grep -qxF 'open dashboard --screen HDMI-0 --arg s=1.00000' "$HOME/commands"
+    echo 'DP-2 connected primary 1920x1080+0+0' > "$HOME/layout"
+    if dashboard open 0 360 1920 1080 2>/dev/null; then exit 1; fi
+    dashboard open 0 0 1920 1080
+    grep -qxF 'open dashboard --screen DP-2 --arg s=1.00000' "$HOME/commands"
+)
+echo "PASS  focused monitor, scaling and changed connectors"

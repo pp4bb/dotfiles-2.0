@@ -71,6 +71,20 @@ A restored file that differs from the last installed copy is protected on future
 - NvChad v2.5 uses Gatekeeper and the plugin revisions in [lazy-lock.json](home/.config/nvim/lazy-lock.json). Language servers, formatters, linters and development runtimes are yours to install separately. No automatic Mason tool install runs. The minimap needs `code-minimap`. If you later install npm, run `:Lazy build markdown-preview.nvim` to enable Markdown preview.
 - Python settings support Pyright, Ruff, Black and mypy. Julia expects LanguageServer in the `@nvim-lspconfig` environment and the `juliafmt` helper. The Lua and web settings remain available.
 
+## Win+P dashboard
+
+![Adaptive Eww dashboard on a 2560×1440 test display](screenshots/dashboard.png)
+
+Press **Super+P** to open the dashboard on the screen with XMonad keyboard focus. **Super+Shift+P** closes just the dashboard. The sidebar has its own shortcuts. The cards and backdrop share a single Eww window. They scale from a 1920×1080 layout and keep visible edges when Picom is unavailable. Very long labels end with an ellipsis.
+
+The [launcher](home/bin/dashboard) matches XMonad’s screen rectangle to the current XRandR output each time you open the dashboard. After a display change, reopen it once XMonad sees the new arrangement. It uses the package at `/usr/bin/eww` for both startup and shortcuts. A local build at `~/.local/lib/portable-dotfiles/eww` is the fallback. A legacy `~/bin/eww` cannot override either one. Use the same executable to inspect active windows.
+
+### Upgrading an older setup
+
+Run `./install.sh --preview` first. If `~/.config/eww/scripts` is a broken link to `../eww-1920/scripts`, the installer shows the target and offers to repair it. Accept both the repair prompt and the file copy prompt to save the original link in the backup and install the helper files. If you decline, the link stays in place and widgets that depend on those scripts may fail. Working links and unrelated links remain untouched. Previews and `./update.sh` never perform this repair.
+
+Review any `KEEP` entries for XMonad, Eww and `~/bin/dashboard` together. A local XMonad configuration needs the new shortcut bindings to open the new window. Log out and back in after upgrading to start the matching Eww daemon and Picom. The forecast needs the optional weather settings below. The other cards work offline.
+
 ## Desktop shortcuts
 
 | Keys | Action |
@@ -89,7 +103,7 @@ The desktop uses [this wallpaper](home/wallpapers/xmonad.png), Deepin Dark, Numi
 
 ## Verification
 
-Run `bash tests/integration.sh` in the checkout. It creates temporary Git repositories and a temporary home directory, simulates package transactions, and checks preview, backups, conflict detection, repeat runs, login preferences and restoration. It does not change your desktop or install packages.
+Run `bash tests/integration.sh` in the checkout. It creates temporary Git repositories and a temporary home directory, simulates package transactions, and checks preview, backups, conflict detection, repeat runs, login preferences, link repair, monitor changes and restoration. It does not change your desktop or install packages.
 
 The reference environment is Arch Linux x86-64. Arch derivatives may have different repository versions or AUR compatibility. Hardware-specific suspend, audio, brightness and GPU behavior should be checked on each PC.
 

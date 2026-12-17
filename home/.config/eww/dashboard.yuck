@@ -1,0 +1,66 @@
+;; The focused monitor owns the entire backdrop. The centered grid scales from 1140×650.
+(defwindow dashboard [s]
+  :geometry (geometry :anchor "center" :width "100%" :height "100%")
+  :stacking "fg" :wm-ignore true
+  (box :orientation "v" :space-evenly false
+    (grid-content :s s :gap {round(s * 10, 0)})))
+
+(defwidget grid-content [s gap]
+  (box :halign "center" :vexpand true :valign "center" :space-evenly false :spacing gap
+       :style "font-size: ${16 * s}px;"
+    (box :orientation "v" :space-evenly false :spacing gap
+      (box :space-evenly false :spacing gap :height {round(520 * s, 0)}
+        (box :class "card identity" :width {round(340 * s, 0)} :orientation "v" :space-evenly false
+          (box :orientation "v" :vexpand true :valign "center" :space-evenly false
+            (box :class "portrait" :halign "center" :width {round(206 * s, 0)} :height {round(206 * s, 0)})
+            (label :class "username" :limit-width 12 :text whoami)
+            (label :class "caption" :text "Configs go brr")))
+        (box :orientation "v" :space-evenly false :spacing gap :width {round(410 * s, 0)}
+          (box :class "card conditions" :orientation "v" :space-evenly false :vexpand true
+            (box :orientation "v" :vexpand true :valign "center" :space-evenly false
+              (box :class "reading"
+                (label :class "cloud" :style "color: ${weather-hex};" :text weather-icon)
+                (label :class "degrees" :text "${temperature}  "))
+              (label :class "forecast" :limit-width 17 :text weather-stat)
+              (label :class "outlook" :limit-width 36 :text weather-quote)
+              (label :class "outlook" :limit-width 36 :text weather-quote2)))
+          (box :spacing gap :height {round(110 * s, 0)}
+            (button :class "card symbol" :tooltip "VPN settings"
+                    :style "color: ${vpn-hex};" :onclick "~/.config/eww/scripts/vpntoggle" "嬨${getvpnstat}")
+            (button :class "card symbol" :tooltip "Toggle notifications"
+                    :style "color: ${disturb-hex};" :onclick "~/bin/do_not_disturb.sh" "⏾"))))
+      (box :space-evenly false :spacing gap :height {round(120 * s, 0)}
+        (button :class "card symbol" :tooltip "Search applications" :width {round(120 * s, 0)}
+                :onclick "~/bin/dashboard close; ~/bin/launcher.sh" "")
+        (box :class "card quotation" :orientation "v" :space-evenly false :hexpand true
+          (box :orientation "v" :vexpand true :valign "center" :space-evenly false
+            (label :xalign 0 :limit-width 62 :text {saying.first})
+            (label :xalign 0 :limit-width 62 :text {saying.second})
+            (label :xalign 1 :class "author" :limit-width 45 :text "— ${saying.author}")))))
+    (box :orientation "v" :space-evenly false :spacing gap :width {round(240 * s, 0)}
+      (button :class "card symbol" :height {round(120 * s, 0)} :tooltip "Copy a screen selection"
+              :onclick "~/bin/dashboard close; ~/.config/eww/scripts/msclip.sh" :timeout "60s" "")
+      (box :class "card folders" :orientation "v" :vexpand true
+        (button :class "l1" :onclick "~/.config/eww/scripts/folder 1 open"
+                (label :text l1-processed :limit-width 12))
+        (button :class "l2" :onclick "~/.config/eww/scripts/folder 2 open"
+                (label :text l2-processed :limit-width 12))
+        (button :class "l3" :onclick "~/.config/eww/scripts/folder 3 open"
+                (label :text l3-processed :limit-width 12))
+        (button :class "l4" :onclick "~/.config/eww/scripts/folder 4 open"
+                (label :text l4-processed :limit-width 12))
+        (button :class "l5" :onclick "~/.config/eww/scripts/folder 5 open"
+                (label :text l5-processed :limit-width 12))
+        (button :class "l6" :onclick "~/.config/eww/scripts/folder 6 open"
+                (label :text l6-processed :limit-width 12))))
+    (box :orientation "v" :spacing gap :width {round(120 * s, 0)}
+      (button :class "card symbol shutdown" :tooltip "Power off" :timeout "60s"
+              :onclick "~/bin/dashboard close; ~/.config/eww/scripts/shutdown.sh" "")
+      (button :class "card symbol reboot" :tooltip "Restart" :timeout "60s"
+              :onclick "~/bin/dashboard close; ~/.config/eww/scripts/reboot.sh" "")
+      (button :class "card symbol lockscreen" :tooltip "Lock" :timeout "60s"
+              :onclick "~/bin/dashboard close; ~/.config/eww/scripts/lockscreen.sh" "")
+      (button :class "card symbol suspend" :tooltip "Suspend" :timeout "60s"
+              :onclick "~/bin/dashboard close; ~/.config/eww/scripts/suspend.sh" "")
+      (button :class "card symbol logout" :tooltip "Log out" :timeout "60s"
+              :onclick "~/bin/dashboard close; ~/.config/eww/scripts/logout.sh" ""))))

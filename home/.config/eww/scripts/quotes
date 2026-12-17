@@ -1,17 +1,10 @@
 #!/usr/bin/env bash
+# Return one complete record so the author and both lines always change together.
 set -eu
-dir="$HOME/.cache/portable-desktop/quotes"
-mkdir -p "$dir"
-jq -r --argjson i "$RANDOM" '.[($i % length)] | .text, .author' "$HOME/.config/eww/scripts/quotes.json" |
-{
-    read -r quote
-    read -r author
-    printf '%s\n' "$author" > "$dir/author"
-    if (( ${#quote} > 58 )); then
-        printf '%s\n' "${quote:0:${#quote}/2}" > "$dir/quote"
-        printf '%s\n' "${quote:${#quote}/2}" > "$dir/quote-tail"
-    else
-        printf '%s\n' "$quote" > "$dir/quote"
-        : > "$dir/quote-tail"
-    fi
-}
+exec jq -c --argjson i "$RANDOM" '
+    map(select((.text | length) <= 96 and (.author | length) > 0)) |
+    .[$i % length] |
+    if (.text | length) > 55 then
+        (.text | capture("^(?<first>.{1,54})\\s+(?<second>.*)$")) + {author}
+    else {first: .text, second: "", author} end
+' "$HOME/.config/eww/scripts/quotes.json"

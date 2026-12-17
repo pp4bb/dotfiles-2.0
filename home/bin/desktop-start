@@ -17,11 +17,4 @@ if systemd-detect-virt --quiet --vm || [[ ${XMONAD_XRENDER:-0} == 1 ]]; then
 else
     ( picom || exec picom --config /dev/null --backend xrender ) &
 fi
-cache="$HOME/.cache/portable-desktop"
-mkdir -p "$cache"/{spotify,quotes,weather,donotdisturb}
-echo '#84afdb' > "$cache/donotdisturb/color"
-scripts="$HOME/.config/eww/scripts"
-"$scripts/getweather"
-"$scripts/getquotes"
-"$scripts/getvpnstat"
-eww daemon
+exec "$HOME/bin/dashboard" start

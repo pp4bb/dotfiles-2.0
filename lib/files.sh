@@ -5,6 +5,9 @@ panel="${XDG_CACHE_HOME:-$HOME/.cache}/portable-dotfiles/tint2-2933dc05a90a28609
 declare -a paths=() sources=() seen=()
 conflicts=0
 backup=''
+eww_scripts=.config/eww/scripts
+eww_target=../eww-1920/scripts
+repair_eww=no
 
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 confirm() {
@@ -38,16 +41,37 @@ conflict() {
     ((++conflicts))
 }
 
+# Only recognize the legacy link when both parent directories are real.
+broken_eww_link() {
+    local path="$HOME/$eww_scripts"
+    [[ ! -L $HOME/.config && ! -L $HOME/.config/eww &&
+       -L $path && ! -e $path && $(readlink -- "$path") == "$eww_target" &&
+       ! -L $HOME/.config/eww-1920 ]]
+}
+
+offer_eww_repair() {
+    broken_eww_link || return 0
+    printf 'Broken link: %s/%s -> %s\n' "$HOME" "$eww_scripts" "$eww_target"
+    if [[ ${1:-} != preview ]] && confirm 'Back up this broken link and restore the Eww scripts after copy approval?'; then
+        repair_eww=yes
+    else
+        echo 'Keeping the link. Dashboard and sidebar helpers may be unavailable. Run the installer to repair it.'
+    fi
+}
+
 plan_file() {
     local rel=$1 src=$2 old new last='' action
     [[ $rel != /* && /$rel/ != */../* ]] || die "Invalid destination: $rel"
     [[ -f $src && ! -L $src ]] || die "Missing regular source $src"
     old=$(current "$rel")
-    case "$old" in linked|blocked) conflict "$rel" "$old"; return;; esac
-    new=$(fingerprint "$src")
-    if [[ -f $state/installed/$rel ]]; then
+    if [[ $repair_eww == yes && $rel == "$eww_scripts/"* ]]; then
+        # These files will be absent once the approved dangling link is backed up.
+        old=absent
+    elif [[ -f $state/installed/$rel ]]; then
         last=$(<"$state/installed/$rel")
     fi
+    case "$old" in linked|blocked) conflict "$rel" "$old"; return;; esac
+    new=$(fingerprint "$src")
     if [[ $old == "$new" ]]; then
         if [[ $last == "$new" ]]; then return; fi
         action=TRACK
@@ -84,20 +108,34 @@ preview() {
     printf '%d pending, %d protected.\n' "${#paths[@]}" "$conflicts"
 }
 
-save_original() {
+prepare_backup() {
     local rel=$1
-    if [[ ! -f $HOME/$rel ]]; then return; fi
     if [[ -z $backup ]]; then
         mkdir -p "$state/backups"
         backup=$(mktemp -d "$state/backups/$(date +%Y%m%d-%H%M%S).XXXXXX")
         printf 'Backups: %s\n' "$backup"
     fi
     mkdir -p "$backup/$(dirname "$rel")"
+}
+
+save_original() {
+    local rel=$1
+    if [[ ! -f $HOME/$rel ]]; then return; fi
+    prepare_backup "$rel"
     cp -p -- "$HOME/$rel" "$backup/$rel"
 }
 
 apply_files() {
     local i rel src dest tmp record old new
+    if [[ $repair_eww == yes ]]; then
+        broken_eww_link || die 'Eww link changed during preview. Run the installer again.'
+        prepare_backup "$eww_scripts"
+        cp -P -- "$HOME/$eww_scripts" "$backup/$eww_scripts" ||
+            die 'Could not back up the link. Dashboard and sidebar helpers may be unavailable.'
+        [[ $(readlink -- "$backup/$eww_scripts") == "$eww_target" ]] && broken_eww_link ||
+            die 'Eww link changed during backup. Run the installer again.'
+        unlink "$HOME/$eww_scripts"
+    fi
     mkdir -p "$state/installed"
     for i in "${!paths[@]}"; do
         rel=${paths[i]}

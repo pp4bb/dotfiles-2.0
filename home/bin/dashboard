@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# One executable for startup, XMonad bindings and the dashboard's own actions.
+set -eu
+eww=/usr/bin/eww
+if [[ ! -x $eww ]]; then eww="$HOME/.local/lib/portable-dotfiles/eww"; fi
+[[ -x $eww ]] || { echo 'Install the eww package with X11 support.' >&2; exit 1; }
+scripts=$HOME/.config/eww/scripts
+cache=$HOME/.cache/portable-desktop
+sidebar=(weather_side time_side smol_calendar player_side sys_side sliders_side)
+
+prepare() {
+    mkdir -p "$cache/weather"
+    if [[ ! -s $cache/weather/weather-stat || $1 == start ]]; then "$scripts/getweather"; fi
+    "$scripts/getvpnstat"
+}
+
+case ${1:-} in
+    start)
+        prepare start
+        exec "$eww" daemon >> "$cache/eww.log" 2>&1 ;;
+    sidebar)
+        prepare sidebar
+        # Give each GTK window its own IPC deadline on slower machines.
+        for widget in "${sidebar[@]}"; do "$eww" open "$widget"; done ;;
+    hide-sidebar) exec "$eww" close "${sidebar[@]}" ;;
+    close) exec "$eww" close dashboard ;;
+    open)
+        # XMonad supplies the focused screen rectangle, independent of pointer position.
+        # Resolve its connector on each open since GTK and Xinerama can order screens differently.
+        [[ $# == 5 && $2 =~ ^-?[0-9]+$ && $3 =~ ^-?[0-9]+$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ ]] || exit 2
+        rect=$(printf '%dx%d%+d%+d' "$4" "$5" "$2" "$3")
+        monitor=$(xrandr --query | awk -v rect="$rect" '
+            $2 == "connected" && ($3 == rect || $4 == rect) {print $1; exit}')
+        [[ -n $monitor ]] || { echo "No connected output at $rect" >&2; exit 1; }
+        scale=$(LC_ALL=C awk -v w="$4" -v h="$5" -v dpi="${GDK_SCALE:-1}" '
+            BEGIN { w/=1920; h/=1080; printf "%.5f", (w<h?w:h)/(dpi>0?dpi:1) }')
+        prepare open
+        if "$eww" active-windows 2>/dev/null | grep -q "^dashboard:"; then "$eww" close dashboard; fi
+        exec "$eww" open dashboard --screen "$monitor" --arg "s=$scale" ;;
+    *) echo 'Usage: dashboard start|open X Y WIDTH HEIGHT|close|sidebar|hide-sidebar' >&2; exit 2 ;;
+esac

@@ -8,7 +8,7 @@ mode=install
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 case ${1:-} in
-    --preview) preview; exit 0 ;;
+    --preview) offer_eww_repair preview; preview; exit 0 ;;
     --files-only) ;;
     "")
         (( EUID != 0 )) || die 'Run as your regular user. The installer uses sudo only for packages.'
@@ -19,6 +19,7 @@ case ${1:-} in
         ;;
     *) die 'Usage: ./install.sh [--preview | --files-only]' ;;
 esac
+offer_eww_repair
 preview
 if [[ $# == 0 ]]; then plan_local; fi
 confirm 'Back up and apply the listed files?' || exit 0
