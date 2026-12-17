@@ -1,0 +1,5 @@
+#!/bin/sh
+if xautolock -enable; then
+    rm -f "${XDG_RUNTIME_DIR:?}/portable-idle-paused"
+    notify-send 'Automatic lock and suspend resumed'
+fi

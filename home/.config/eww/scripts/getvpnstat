@@ -1,0 +1,4 @@
+#!/bin/sh
+color='#D35D6E'
+if ip link show type tun | grep -q 'UP'; then color='#90c861'; fi
+echo "$color" > "$HOME/.cache/portable-desktop/vpnstat-hex"

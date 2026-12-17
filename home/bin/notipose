@@ -1,0 +1,6 @@
+#!/bin/bash
+# Tint2 runs each repeating task immediately when the panel opens.
+stamp="${XDG_RUNTIME_DIR:?}/${0##*/}.started"
+if [[ ! -f $stamp ]]; then date +%s > "$stamp"; exit 0; fi
+if (( $(date +%s) - $(<"$stamp") < 60 )); then exit 0; fi
+notify-send -i ~/.config/dunst/images/heart.png "Health" "Fix your posture!" #<br>You don't want to end up crooked, do you?"

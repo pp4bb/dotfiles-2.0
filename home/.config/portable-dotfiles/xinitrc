@@ -1,0 +1,8 @@
+#!/bin/sh
+for file in /etc/X11/xinit/xinitrc.d/?*.sh; do
+    [ ! -x "$file" ] || . "$file"
+done
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
+    exec dbus-run-session -- xmonad
+fi
+exec xmonad

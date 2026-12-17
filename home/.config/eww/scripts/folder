@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -eu
+[[ $1 =~ ^[1-6]$ ]] || exit 1
+shopt -s nullglob
+folders=("$HOME"/*/)
+folder=${folders[$1-1]:-}
+[[ -n $folder ]] || exit 0
+if [[ ${2:-} == open ]]; then exec wezterm start -- yazi "$folder"; fi
+name=$(basename "$folder")
+if (( ${#name} > 11 )); then name="${name:0:8}…"; fi
+printf '%s\n' "$name"

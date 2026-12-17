@@ -1,0 +1,293 @@
+
+  
+  (defwidget player [] 
+      (box :orientation "v" :space-evenly "false" 
+              (box :class "musicart" :style "background-image: url('${cover}');")
+              (box :class "musictitle" "${title}")
+              (box :class "musicartist" "${artist}")
+        (box :orientation "h" :halign "center" :class "musicbtn" :space-evenly "false" 
+          (button :onclick "playerctl previous" "")
+           (button :onclick "playerctl play-pause" {musicstat})
+          (button :onclick "playerctl next" ""))
+          (box :orientation "h" :class "music-slider" :space-evenly "false" :halign "center" 
+                  (scale :min 0 :max 101 :value {musicpos} :active "false"))))
+    (defwidget smol_calendar [] 
+      (box :orientation "v" :space-evenly "false" 
+        (box :class "number_day" {number_day})
+        (box :class "month" {month})))
+    (defwidget weather_side [] 
+      (box :orientation "h" :space-evenly "false" 
+        (box :class "weather-icon-side" :style "color: ${weather-hex}" {weather-icon})
+        (box :class "weather-info-side" :orientation "v" :space-evenly "false" 
+          (box :class "temperature-side" "${temperature}  ")
+          (box :class "weather-stat-side" {weather-stat-side}))))
+    (defwidget player_side [] 
+      (box :orientation "h" :space-evenly "false" 
+              (box :class "musicart-side" :style "background-image: url('${cover}');")
+        (box :class "musicstuff-side" :orientation "v" :space-evenly "false" 
+                (box :class "musicinfo-side" "${title}")
+          (box :orientation "h" :halign "center" :class "musicbtn-side" :space-evenly "false" 
+            (button :onclick "playerctl previous" "")
+             (button :class "pause-play-side" :onclick "playerctl play-pause" {musicstat})
+            (button :onclick "playerctl next" "")))))
+    (defwidget time_side [] 
+      (box :orientation "v" :space-evenly "false" 
+        (box :orientation "h" :class "time-side" :space-evenly "true" 
+          (box :class "hour-side" {hour})
+          (box :class "minute-side" {min}))
+        (box :class "day-side" {day})))
+    (defwidget sliders_side [] 
+      (box :orientation "v" :space-evenly "false" :class "sliders-side" 
+        (box :orientation "h" :class "slider-vol-side" :space-evenly "false" 
+          (box :class "label-vol-side" "")
+          (scale :min 0 :max 101 :value {volume} :onchange "pactl set-sink-volume @DEFAULT_SINK@ {}%"))
+        (box :orientation "h" :class "slider-bright-side" :space-evenly "false" 
+          (box :class "label-bright-side" "")
+          (scale :min 0 :max 101 :value {bright} :onchange "brightnessctl s {}%"))
+        (box :orientation "h" :class "slider-ram-side" :space-evenly "false" 
+          (box :class "label-ram-side" "")
+          (scale :min 0 :active "false" :max 101 :value {ram-used}))
+        (box :orientation "h" :class "slider-battery-side" :space-evenly "false" 
+          (box :class "label-battery-side" {bat-icon})
+          (scale :min 0 :active "false" :max 101 :value {battery-remaining}))))
+    (defwidget sys_side [] 
+      (box :orientation "v" :space-evenly "false" 
+        (button :class "search-side" :onclick "~/bin/launcher.sh" "  Search...")
+        (box :orientation "h" :halign "center" :class "sysbtn" :space-evenly "true" 
+          (button :class "shutdown-side" :onclick "~/.config/eww/scripts/shutdown.sh" :timeout "60s" "")
+          (button :class "reboot-side" :onclick "~/.config/eww/scripts/reboot.sh" :timeout "60s" "")
+          (button :class "lock-side" :onclick "~/.config/eww/scripts/lockscreen.sh" :timeout "60s" "")
+          (button :class "suspend-side" :onclick "~/.config/eww/scripts/suspend.sh" :timeout "60s" "")
+          (button :class "logout-side" :onclick "~/.config/eww/scripts/logout.sh" :timeout "60s" ""))))
+    (defwidget calendar_full [] 
+        (box :orientation "v" :halign "center" :space-evenly "false" 
+           (box :class "calendar_title" "     ${day}, ${number_day} ${month_full} ${year_full}")
+           (box :class "calendar" 
+              (calendar :show-details "true")
+    )))
+    (defwidget search_full [] 
+      (box :orientation "h" :space-evenly "true" 
+        (button :class "search-full" :onclick "~/bin/launcher.sh" "")))
+    (defwidget power_full [] 
+      (box :orientation "h" :space-evenly "true" 
+        (button :class "power-full" :onclick "~/.config/eww/scripts/shutdown.sh" :timeout "60s" "")))
+    (defwidget reboot_full [] 
+      (box :orientation "h" :space-evenly "true" 
+        (button :class "reboot-full" :onclick "~/.config/eww/scripts/reboot.sh" :timeout "60s" "")))
+    (defwidget lock_full [] 
+      (box :orientation "h" :space-evenly "true" 
+        (button :class "lock-full" :onclick "~/.config/eww/scripts/lockscreen.sh" :timeout "60s" "")))
+    (defwidget suspend_full [] 
+      (box :orientation "h" :space-evenly "true" 
+        (button :class "suspend-full" :onclick "~/.config/eww/scripts/suspend.sh" :timeout "60s" "")))
+    (defwidget logout_full [] 
+      (box :orientation "h" :space-evenly "true" 
+        (button :class "logout-full" :onclick "~/.config/eww/scripts/logout.sh" :timeout "60s" "")))
+    (defwidget close_full [] 
+      (box :orientation "h" :space-evenly "true" 
+        (button :class "power-full" :onclick "eww close-all" "")))
+    (defwidget profile [] 
+    (box :orientation "v" :space-evenly "false" :class "profile" 
+        (box :orientation "h" :space-evenly "false" 
+          (box :class "pfp"))
+        (box :orientation "v" :space-evenly "false"  
+          (box :class "pfptxt" :valign "center" {whoami})
+          (box :class "subpfptxt" :halign "center" "Configs go brr"))))
+    (defwidget weather [] 
+      (box :orientation "v" :space-evenly "false" 
+        (box :orientation "h" :space-evenly "false" 
+          (box :class "weather-icon" :style "color: ${weather-hex}" {weather-icon})
+          (box :class "temperature" "${temperature}  "))
+        (box :orientation "v" :space-evenly "false" 
+          (box :class "weather-stat" {weather-stat})
+          (box :class "weather-quote-head" {weather-quote})
+          (box :class "weather-quote-tail" {weather-quote2}))))
+     (defwidget home_dir [] 
+      (box :orientation "v" :space-evenly "true" :class "home-dir" 
+        (button :class "l1" :onclick "~/.config/eww/scripts/folder 1 open" {l1-processed})
+        (button :class "l2" :onclick "~/.config/eww/scripts/folder 2 open" {l2-processed})
+        (button :class "l3" :onclick "~/.config/eww/scripts/folder 3 open" {l3-processed})
+        (button :class "l4" :onclick "~/.config/eww/scripts/folder 4 open" {l4-processed})
+        (button :class "l5" :onclick "~/.config/eww/scripts/folder 5 open" {l5-processed})
+        (button :class "l6" :onclick "~/.config/eww/scripts/folder 6 open" {l6-processed})))
+    (defwidget quote [] 
+      (box :orientation "v" :space-evenly "false" :class "quote-box" 
+        (label :class "quote-main" :halign "start" :text "${quote}${quote-gen}" :wrap "true" :width 25)
+        (label :class "quote-tail" :halign "start" :text {quote-tail} :wrap "true" :width 25)
+        (label :class "quote-author" :text "- ${author-quote}" :halign "end")))
+    (defwidget screenshot [] 
+      (box :orientation "v" :space-evenly "true" 
+        (button :class "screenshot-icon" :onclick "~/.config/eww/scripts/msclip.sh" :timeout "60s" "")))
+    (defwidget vpn [] 
+      (box :orientation "v" :space-evenly "true" 
+              (button :class "vpn-icon" :onclick "~/.config/eww/scripts/vpntoggle" :style "color: ${vpn-hex}" "嬨${getvpnstat}")))
+    (defwidget donotdisturb [] 
+      (box :orientation "v" :space-evenly "true" :halign "center" 
+        (button :class "disturb-icon" :onclick "~/bin/do_not_disturb.sh" :style "color: ${disturb-hex}" "⏾")))
+    (defwidget blur_full [] 
+      (box :orientation "v" :space-evenly "true"))
+;; (defwidget powermenu [] 
+;; (box :orientation "h" :halign "center" :class "sysbtn" :space-evenly "true" 
+;; (button :class "shutdown-side" :onclick "~/.config/eww/scripts/shutdown.sh" :timeout 600 "")
+;; (button :class "reboot-side" :onclick "~/.config/eww/scripts/reboot.sh" :timeout 600 "")
+;; (button :class "lock-side" :onclick "~/.config/eww/scripts/lockscreen.sh" :timeout 600 "")
+;; (button :class "suspend-side" :onclick "~/.config/eww/scripts/suspend.sh" :timeout 600 "")
+;; (button :class "logout-side" :onclick "~/.config/eww/scripts/logout.sh" :timeout 600 "")
+;; (button :class "lock-side" :onclick "exec eww close powermenu" "")
+;;)
+;;)
+
+  
+
+  
+    ;; Music vars
+    (defpoll music :interval "5s"  "playerctl metadata --format '{{ artist }} - {{ title }}'")
+    (defpoll volume :initial "0" :interval "1s"  "~/.config/eww/scripts/getvol")
+    (defpoll bright :initial "0" :interval "1s"  "~/.config/eww/scripts/getbri")
+    (defpoll musicstat :interval "1s"  "~/bin/spotifystatus")
+    (defpoll cover :interval "2s"  "~/.config/eww/scripts/getart")
+    (defpoll title :interval "1s"  "~/.config/eww/scripts/gettitle")
+    (defpoll artist :interval "1s"  "playerctl metadata artist 2>/dev/null || true")
+    (defpoll musicpos :initial "0" :interval "1s"  "~/.config/eww/scripts/getposition")
+    ;; Date vars
+    (defpoll number_day :interval "5h"  "date \"+%d\"")
+    (defpoll month :interval "10h"  "date \"+%b\"")
+    (defpoll min :interval "10s"  "date \"+%M\"")
+    (defpoll hour :interval "10s"  "date \"+%H\"")
+    (defpoll day :interval "15h"  "~/.config/eww/scripts/getday")
+    (defpoll month_full :interval "15h"  "date \"+%B\"")
+    (defpoll year_full :interval "15h"  "date \"+%Y\"")
+
+    ;; Weather vars
+    (defpoll weather-icon :interval "20m"  "cat $HOME/.cache/portable-desktop/weather/weather-icon")
+    (defpoll temperature :interval "20m"  "cat $HOME/.cache/portable-desktop/weather/weather-degree")
+    (defpoll weather-hex :initial "#84afdb" :interval "20m"  "cat $HOME/.cache/portable-desktop/weather/weather-hex")
+    (defpoll weather-quote :interval "20m"  "~/.config/eww/scripts/getwethquote")
+    (defpoll weather-quote2 :interval "20m"  "~/.config/eww/scripts/getwethquote2")
+    (defpoll weather-stat :interval "20m"  "cat $HOME/.cache/portable-desktop/weather/weather-stat")
+    (defpoll weather-stat-side :interval "20m"  "~/.config/eww/scripts/weather-trimmer")
+
+    ;; Do not disturb var
+    (defpoll disturb-hex :initial "#84afdb" :interval "1s"  "cat $HOME/.cache/portable-desktop/donotdisturb/color")
+    ;; Your Name (not the anime movie, sadly)
+    (defpoll whoami :interval "50h" "whoami")
+
+    ;; Big brain RAM vars
+    (defpoll ram-used :initial "0" :interval "1s"  "~/.config/eww/scripts/getram")
+
+    ;; Battery charge vars
+    (defpoll battery-remaining :initial "0" :interval "5s"  "cat /sys/class/power_supply/BAT*/capacity 2>/dev/null || echo 0")
+    (defpoll bat-icon :interval "5s"  "~/.config/tint2/scripts/battery.sh")
+
+    ;; Home-dir stuff
+    (defpoll l1-processed :interval "20h"  "~/.config/eww/scripts/folder 1")
+    (defpoll l2-processed :interval "20h"  "~/.config/eww/scripts/folder 2")
+    (defpoll l3-processed :interval "20h"  "~/.config/eww/scripts/folder 3")
+    (defpoll l4-processed :interval "20h"  "~/.config/eww/scripts/folder 4")
+    (defpoll l5-processed :interval "20h"  "~/.config/eww/scripts/folder 5")
+    (defpoll l6-processed :interval "20h"  "~/.config/eww/scripts/folder 6")
+
+
+    ;; Quote vars
+    (defpoll author-quote :interval "10m"  "cat $HOME/.cache/portable-desktop/quotes/author")
+    (defpoll quote :interval "10m"  "cat $HOME/.cache/portable-desktop/quotes/quote")
+    (defpoll quote-gen :interval "30m"  "~/.config/eww/scripts/quotes")
+    (defpoll quote-tail :interval "10m"  "cat $HOME/.cache/portable-desktop/quotes/quote-tail")
+
+    ;; Vpn stats
+    (defpoll getvpnstat :interval "10s"  "~/.config/eww/scripts/getvpnstat")
+    (defpoll vpn-hex :initial "#84afdb" :interval "1s"  "cat $HOME/.cache/portable-desktop/vpnstat-hex")
+
+  
+
+  
+    ;; Sidebar stuff
+
+    (defwindow smol_calendar 
+			    :geometry (geometry :x "10px" :y "45px" :width "80px" :height "80px")
+			     				(smol_calendar))
+    (defwindow weather_side 
+			    :geometry (geometry :x "95px" :y "45px" :width "215px" :height "80px")
+			     				(weather_side))
+    (defwindow player_side 
+			    :geometry (geometry :x "10px" :y "270px" :width "300px" :height "122px")
+			     				(player_side))
+    (defwindow time_side 
+			    :geometry (geometry :x "10px" :y "130px" :width "300px" :height "135px")
+			     				(time_side))
+    (defwindow sliders_side 
+			    :geometry (geometry :x "10px" :y "397px" :width "300px" :height "205px")
+			     				(sliders_side))
+    (defwindow sys_side 
+			    :geometry (geometry :x "10px" :y "607px" :width "300px" :height "153px")
+			     				(sys_side))
+
+    ;; Main Stuff
+    ;; (defwindow calendar_full 
+			  ;;  :geometry (geometry :anchor "center" :x "-110px" :y "-396px" :width "690px" :height "100px")
+			     
+				;; 
+;; 
+;; (calendar_full)
+;; 
+;;)
+    (defwindow search_full 
+			    :geometry (geometry :anchor "center" :x "-510px" :y "265px" :width "120px" :height "122px")
+			     				(search_full))
+    (defwindow power_full 
+			    :geometry (geometry :anchor "center" :x "510px" :y "-266px" :width "120px" :height "120px")
+			     				(power_full))
+     (defwindow reboot_full 
+			    :geometry (geometry :anchor "center" :x "510px" :y "-136px" :width "120px" :height "121px")
+			     				(reboot_full))
+    (defwindow lock_full 
+			    :geometry (geometry :anchor "center" :x "510px" :y "-4px" :width "120px" :height "121px")
+			     				(lock_full))
+     (defwindow suspend_full 
+			    :geometry (geometry :anchor "center" :x "510px" :y "129px" :width "120px" :height "122px")
+			     				(suspend_full))
+     (defwindow logout_full 
+			    :geometry (geometry :anchor "center" :x "510px" :y "263px" :width "120px" :height "122px")
+			     				(logout_full))
+     (defwindow close_full 
+			    :geometry (geometry :anchor "center" :x "-272px" :y "376px" :width "110px" :height "122px")
+			     				(close_full))
+     (defwindow player 
+			    :geometry (geometry :anchor "center" :x "246px" :y "-38px" :width "300px" :height "400px")
+			     				(player))
+    (defwindow profile 
+			    :geometry (geometry :anchor "center" :x "-400px" :y "-66px" :width "340px" :height "520px")
+			     				(profile))
+     (defwindow weather 
+			    :geometry (geometry :anchor "center" :x "-15px" :y "-126px" :width "410px" :height "400px")
+			     				(weather))
+     (defwindow home_dir 
+			    :geometry (geometry :anchor "center" :x "320px" :y "64px" :width "240px" :height "520px")
+			     				(home_dir))
+    (defwindow quote 
+			    :geometry (geometry :anchor "center" :x "-125px" :y "264px" :width "630px" :height "120px")
+			     				(quote))
+     (defwindow screenshot 
+			    :geometry (geometry :anchor "center" :x "320px" :y "-266px" :width "240px" :height "120px")
+			     				(screenshot))
+    (defwindow vpn-icon 
+			    :geometry (geometry :anchor "center" :x "-120px" :y "139px" :width "200px" :height "110px")
+			     				(vpn))
+    (defwindow disturb-icon 
+			    :geometry (geometry :anchor "center" :x "90px" :y "139px" :width "200px" :height "110px")
+			     				(donotdisturb))
+    (defwindow blur_full 
+			    :geometry (geometry :x "0px" :y "0px" :width "100%" :height "100%")
+			     				(blur_full))
+
+;;     (defwindow powermenu :focusable "true" 
+;;			    :geometry (geometry :x "35%" :y "20%" :width "30%" :height "40%")
+;;			     
+;;	
+;; 
+;; (powermenu)
+;; 
+;;)
+  
+
+

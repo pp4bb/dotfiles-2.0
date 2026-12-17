@@ -1,0 +1,8 @@
+#!/bin/sh
+if command -v nm-connection-editor >/dev/null; then
+    exec nm-connection-editor
+elif command -v nmtui >/dev/null; then
+    exec wezterm start -- nmtui
+else
+    notify-send 'VPN' 'Configure VPN through your network manager.'
+fi

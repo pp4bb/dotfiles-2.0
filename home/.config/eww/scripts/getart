@@ -1,0 +1,7 @@
+#!/bin/sh
+# Do not fetch untrusted URLs from player metadata.
+cover=$(playerctl metadata mpris:artUrl 2>/dev/null)
+case "$cover" in
+    file:///*) printf '%s\n' "${cover#file://}" ;;
+    *) printf '%s\n' "$HOME/.config/eww/images/image.png" ;;
+esac

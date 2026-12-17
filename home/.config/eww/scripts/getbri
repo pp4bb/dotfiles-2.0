@@ -1,0 +1,2 @@
+#!/bin/sh
+brightnessctl -m 2>/dev/null | awk -F, '{print $4+0; exit} END {if (!NR) print 0}'

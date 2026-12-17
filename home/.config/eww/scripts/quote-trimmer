@@ -1,0 +1,9 @@
+#!/bin/bash
+quote=$(cat $HOME/.cache/portable-desktop/quotes/quote)
+qc=$(cat $HOME/.cache/portable-desktop/quotes/quote | wc -c)
+if [ "$qc" -le 58 ]; then
+	echo "" > $HOME/.cache/portable-desktop/quotes/quote-tail
+else
+	printf '%s\n' "${quote:0:${#quote}/2}" > $HOME/.cache/portable-desktop/quotes/quote
+	printf '%s\n' "${quote:${#quote}/2}" > $HOME/.cache/portable-desktop/quotes/quote-tail
+fi

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Shared by startx and graphical login managers.
+export PATH="$HOME/bin:$PATH"
+mkdir -p "$HOME/Desktop"
+feh --no-fehbg --bg-scale "$HOME/wallpapers/xmonad.png"
+xsetroot -cursor_name left_ptr
+dunst &
+if [[ ! -e $HOME/.cache/betterlockscreen/current/lock_resize.png ]]; then
+    betterlockscreen -u "$HOME/wallpapers/xmonad.png" &
+fi
+greenclip daemon &
+"$HOME/bin/bartoggle" --start
+"$HOME/bin/lock.sh" &
+# GLX can leave tiled windows blank on QEMU's software display.
+if systemd-detect-virt --quiet --vm || [[ ${XMONAD_XRENDER:-0} == 1 ]]; then
+    picom --backend xrender --blur-method none --no-vsync --no-use-damage &
+else
+    ( picom || exec picom --config /dev/null --backend xrender ) &
+fi
+cache="$HOME/.cache/portable-desktop"
+mkdir -p "$cache"/{spotify,quotes,weather,donotdisturb}
+echo '#84afdb' > "$cache/donotdisturb/color"
+scripts="$HOME/.config/eww/scripts"
+"$scripts/getweather"
+"$scripts/getquotes"
+"$scripts/getvpnstat"
+eww daemon

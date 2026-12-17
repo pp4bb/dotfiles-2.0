@@ -1,0 +1,3 @@
+#!/bin/sh
+playerctl metadata --format '{{position}} {{mpris:length}}' 2>/dev/null |
+    awk '{print ($2 > 0 ? int(100*$1/$2) : 0)} END{if (!NR) print 0}'

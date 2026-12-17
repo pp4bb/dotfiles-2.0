@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Compile against this PC's libraries, never replace a system library.
+set -euo pipefail
+rev=2933dc05a90a286094d91b97c4cb9cb65c6974a2
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/portable-dotfiles/tint2-$rev
+mkdir -p "$cache"
+if [[ -x "$cache/tint2" ]] && ! ldd "$cache/tint2" | grep 'not found'; then
+    exit 0
+fi
+tmp=$(mktemp -d "$cache/build.XXXXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+cd "$tmp"
+curl -fsSL --retry 3 "https://codeload.github.com/Axarva/tint2-1/tar.gz/$rev" -o src.tar.gz
+echo '1da78a253add6e559b82ae6adc447c39163e104106665672ddfc1de460086cc3  src.tar.gz' | sha256sum -c -
+tar xzf src.tar.gz
+cmake -S "tint2-1-$rev" -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DENABLE_TINT2CONF=OFF -DENABLE_ASAN=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target tint2 --parallel 4
+install -Dm755 build/tint2 "$cache/tint2"

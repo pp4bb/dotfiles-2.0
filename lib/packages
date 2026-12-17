@@ -1,0 +1,13 @@
+# Official packages, grouped by the feature that needs them
+git base-devel cmake curl unzip
+zsh zsh-syntax-highlighting zsh-autosuggestions zsh-history-substring-search
+starship lsd btop wezterm tmux lazygit git-delta neovim tree-sitter-cli
+# https://yazi-rs.github.io/docs/installation/ (X11)
+yazi file ffmpeg 7zip jq poppler fd ripgrep fzf zoxide resvg imagemagick xclip
+ttf-nerd-fonts-symbols ttf-iosevka-nerd ttf-fantasque-nerd
+# X11, window manager and desktop
+xorg-server xorg-xinit xorg-xauth xorg-xset xorg-xsetroot xorg-xrandr xorg-xmessage
+xmonad xmonad-contrib ghc feh rofi dunst libnotify picom maim xdotool wmctrl
+deepin-gtk-theme cantarell-fonts adwaita-cursors
+playerctl brightnessctl libpulse alsa-utils mpv acpi pcmanfm
+imlib2 librsvg startup-notification libxinerama libxcomposite libxdamage

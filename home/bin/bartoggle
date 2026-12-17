@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -eu
+panel="$HOME/.local/lib/portable-dotfiles/tint2"
+[[ -x $panel ]] || panel=/usr/bin/tint2
+if pgrep -u "$UID" -x tint2 >/dev/null; then
+    [[ ${1:-} == --start ]] || pkill -u "$UID" -x tint2
+    exit 0
+fi
+for bar in panellauncher clock customscripts icons workspaces; do
+    "$panel" -c "$HOME/.config/tint2/$bar.tint2rc" &
+done
